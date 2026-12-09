@@ -1,0 +1,121 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bibliothèque Happy Meal</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#D8352A"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#FFF3D6;--card:#FFFBF2;--ink:#3B2417;--mute:#8C6E58;--red:#D8352A;--yel:#FFC83D;--pink:#FFD6CF;--mint:#CDEBDB;--line:#F2DFB8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#22170F;--card:#2E2117;--ink:#FBEBD6;--mute:#C3A88E;--pink:#5A2A24;--mint:#21402F;--line:#4A3626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#22170F;--card:#2E2117;--ink:#FBEBD6;--mute:#C3A88E;--pink:#5A2A24;--mint:#21402F;--line:#4A3626;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+.top{background:var(--red);color:#fff;padding:22px 20px 34px;border-radius:0 0 36px 36px;position:relative}
+.top h1{font-size:28px;line-height:1.1}.top p{margin:4px 0 0;opacity:.9}
+.ring{position:absolute;right:20px;top:18px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif}
+.ring span{background:var(--red);width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.search{margin:-24px 16px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.search input{width:100%;border:0;border-radius:999px;padding:16px 22px;font:600 17px Nunito,sans-serif;background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--yel)}
+.search input:focus{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.stats{display:flex;gap:10px;margin:6px 0 18px}.stats div{flex:1;background:var(--card);border-radius:20px;padding:10px 12px}
+.stats b{display:block;font:600 22px Fredoka,sans-serif}.stats small{color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chip{border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 14px;font:700 14px Nunito,sans-serif;white-space:nowrap}
+.chip.on{background:var(--yel);border-color:var(--yel);color:#3B2417}
+.col{display:block;width:100%;text-align:left;border:0;background:var(--card);color:var(--ink);border-radius:24px;padding:14px 16px;margin:10px 0;font:inherit}
+.col h3{font-size:18px}.col small{color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:9px}
+.book{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:10px 12px;margin:8px 0}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--yel);color:#3B2417;display:grid;place-items:center;font:600 15px Fredoka,sans-serif}
+.book .t{flex:1;min-width:0}.book .t b{display:block;font-weight:700}.book .t small{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:4px}
+.s0{background:var(--line)}.s1{background:var(--pink)}.s2{background:var(--mint)}.s3{background:var(--mint)}.v{background:var(--pink)}
+.ok{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--mute);background:var(--card);color:var(--mute);display:grid;place-items:center;padding:0}.ok svg{width:24px;height:24px}
+.ok.on{background:var(--red);border-color:var(--red);color:#fff}
+.back{border:0;background:none;color:inherit;font:700 16px Nunito,sans-serif;padding:0 0 8px}
+.sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:20}.sheet.open{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:640px;margin:0 auto;border-radius:32px 32px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.seg button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:16px;padding:10px;font:700 15px Nunito,sans-serif}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+label.ck{display:flex;gap:10px;align-items:center;padding:6px 0}label.ck input{width:26px;height:26px;accent-color:var(--red);flex:none}
+.f{display:block;margin:10px 0}.f span{font-size:14px;color:var(--mute)}
+.f input,.f textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:16px Nunito,sans-serif;background:var(--bg);color:var(--ink)}
+.close{width:100%;border:0;border-radius:999px;background:var(--yel);color:#3B2417;padding:14px;font:600 17px Fredoka,sans-serif;margin-top:12px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+</style></head><body>
+<header class="top"><h1>Bibliothèque<br>Happy Meal</h1><p>Nos livres McDo, en famille</p><button id="fb" class="chip" style="position:absolute;right:20px;top:100px;background:#fff;color:#3B2417;border-color:#fff">👪 Famille</button><div class="ring" id="ring"><span id="pct"></span></div></header>
+<div class="search"><input id="q" type="search" placeholder="Chercher un titre, un auteur…" autocomplete="off"></div>
+<main id="app"></main>
+<div class="sheet" id="gate"><div id="gt"></div></div><div class="sheet" id="sheet"><div id="sh"></div></div>
+<script>
+let C=[];
+const CAT={hm:"Un livre ou un jouet",mal:"Mercredis à lire",sp:"Spéciales",act:"Activités",nc:"À classer"};
+const ST=["Manquant","Recherché","Possédé","En double"],ET=["Abîmé","Pages arrachées","Couverture abîmée","Écrit ou colorié"];
+const B=[];function build(){B.length=0;C.forEach(c=>c[8].split("|").forEach((x,i)=>{let[t,a]=x.split("^"),v=c[7]=="v";if(t[0]=="~")t="Une aventure avec "+t.slice(1);if(t.endsWith("*")){t=t.slice(0,-1);v=1}let u=t=="?";if(u)t="Titre à identifier";B.push({k:c[0]+"-"+(i+1),n:i+1,t,a:a||[c[4],c[5]].filter(Boolean).join(" · ill. "),c,v,u})}))}
+let S={};try{S=JSON.parse(localStorage.getItem("hmlib")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("hmlib",JSON.stringify(S))}catch(e){}};
+const st=k=>(S[k]&&S[k].s)||0,own=k=>st(k)>=2;
+const E=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+const N=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let view={p:"home",cat:"all"},app=document.getElementById("app"),q=document.getElementById("q");
+function row(b){const s=st(b.k);return`<div class="book"><div class="num">${b.n}</div><div class="t" data-k="${b.k}"><b>${E(b.t)}</b><small>${view.p=="home"?E(b.c[1])+" ("+b.c[2]+")":E(b.a)}</small><div><span class="tag s${s}">${ST[s]}</span>${b.v?'<span class="tag v">À vérifier</span>':""}${S[b.k]&&S[b.k].e&&S[b.k].e.length?'<span class="tag v">'+E(S[b.k].e.join(", "))+"</span>":""}</div></div>${b.u?"":`<button class="ok ${own(b.k)?"on":""}" data-o="${b.k}" aria-label="Marquer comme possédé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}</div>`}
+function render(){const o=B.filter(b=>own(b.k)).length,p=Math.round(o*100/B.length);
+document.getElementById("pct").textContent=p+"%";document.getElementById("ring").style.background=`conic-gradient(var(--yel) ${p}%,#ffffff40 0)`;
+const qq=N(q.value.trim());let h="";
+if(qq.length>1){const r=B.filter(b=>N(b.t+" "+b.a+" "+b.c[1]).includes(qq));h=r.length?r.map(row).join(""):`<p class="empty">Aucun livre ne correspond. Vérifiez l’orthographe ou essayez un mot du titre.</p>`}
+else if(view.p=="col"){const c=C.find(c=>c[0]==view.id),bs=B.filter(b=>b.c==c),oo=bs.filter(b=>own(b.k)).length;
+h=`<button class="back" id="bk">‹ Toutes les collections</button><h2>${E(c[1])}</h2><p>${c[2]} · ${E(CAT[c[3]])}${c[4]?" · "+E(c[4]):""}<br><b>${oo}</b> possédés sur ${bs.length}${bs.length<c[6]?" (titres connus, "+c[6]+" au total)":""}${c[7]=="v"?"<br><small>Numérotation à vérifier</small>":""}</p><div class="chips"><button class="chip ${view.m?"":"on"}" data-m="0">Tous</button><button class="chip ${view.m?"on":""}" data-m="1">Manquants</button></div>`+bs.filter(b=>!view.m||!own(b.k)).map(row).join("")}
+else{h=`<div class="stats"><div><b>${B.length}</b><small>livres</small></div><div><b>${o}</b><small>possédés</small></div><div><b>${B.length-o}</b><small>manquants</small></div></div><div class="chips">`+[["all","Tout"],...Object.entries(CAT)].map(([k,l])=>`<button class="chip ${view.cat==k?"on":""}" data-c="${k}">${l}</button>`).join("")+"</div>";
+h+=C.filter(c=>view.cat=="all"||c[3]==view.cat).sort((a,b)=>b[2]-a[2]).map(c=>{const bs=B.filter(b=>b.c==c),oo=bs.filter(b=>own(b.k)).length;return`<button class="col" data-id="${c[0]}"><h3>${E(c[1])}</h3><small>${c[2]} · ${oo} / ${bs.length}${c[4]?" · "+E(c[4]):""}</small><div class="bar"><i style="width:${bs.length?oo*100/bs.length:0}%"></i></div></button>`}).join("")}
+app.innerHTML=h}
+function sheet(k){const b=B.find(b=>b.k==k),d=S[k]||{};document.getElementById("sh").innerHTML=`<h2>${E(b.t)}</h2><p><small>${E(b.c[1])} n°${b.n} · ${b.c[2]}<br>${E(b.a)}</small>${b.v?'<br><span class="tag v">À vérifier</span>':""}</p><div class="seg">${ST.map((l,i)=>`<button class="${(d.s||0)==i?"on":""}" data-s="${i}">${l}</button>`).join("")}</div><h3>État</h3>${ET.map(l=>`<label class="ck"><input type="checkbox" data-e="${l}" ${(d.e||[]).includes(l)?"checked":""}>${l}</label>`).join("")}<label class="f"><span>Date d’acquisition</span><input type="date" data-f="date" value="${E(d.date||"")}"></label><label class="f"><span>Lieu (brocante, recyclerie…)</span><input data-f="lieu" value="${E(d.lieu||"")}"></label><label class="f"><span>Prix payé (€)</span><input inputmode="decimal" data-f="prix" value="${E(d.prix||"")}"></label><label class="f"><span>Notes</span><textarea rows="3" data-f="note">${E(d.note||"")}</textarea></label><button class="close" id="cl">Fermer</button>`;
+const sh=document.getElementById("sheet");sh.classList.add("open");sh.dataset.k=k}
+const upd=(k,f)=>{S[k]=S[k]||{};f(S[k]);save();D.add(k);W("hmdirty",[...D]);setTimeout(push,400)};
+app.onclick=e=>{const t=e.target.closest("[data-o],[data-k],[data-id],[data-c],[data-m],#bk");if(!t)return;
+if(t.dataset.o){const k=t.dataset.o;upd(k,d=>{d.s=own(k)?0:2;if(d.s==2&&!d.date)d.date=new Date().toISOString().slice(0,10)})}
+else if(t.dataset.k)return sheet(t.dataset.k);else if(t.dataset.id)view={p:"col",id:t.dataset.id};else if(t.dataset.c)view.cat=t.dataset.c;else if(t.dataset.m)view.m=t.dataset.m=="1";else view={p:"home",cat:"all"};render();if(t.dataset.id||t.id=="bk")scrollTo(0,0)};
+const sh=document.getElementById("sheet");
+sh.onclick=e=>{const k=sh.dataset.k,t=e.target;if(t==sh||t.id=="cl"){sh.classList.remove("open");render()}else if(t.dataset.s){upd(k,d=>d.s=+t.dataset.s);sh.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x==t))}};
+sh.oninput=e=>{const k=sh.dataset.k,t=e.target;if(t.dataset.f)upd(k,d=>d[t.dataset.f]=t.value);else if(t.dataset.e)upd(k,d=>{d.e=[...sh.querySelectorAll("[data-e]:checked")].map(x=>x.dataset.e)})};
+
+const SB="https://lyarwunqcsaxzlgtllqk.supabase.co",KEY="sb_publishable_BFtdD0CDReUpF6c5t6vQTw_LgtGMeMk";
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let A=L("hmauth",null),F=L("hmfam",null),D=new Set(L("hmdirty",[])),LS=L("hmsync","1970-01-01T00:00:00Z");
+async function api(p,o={},retry=1){const h={apikey:KEY,"Content-Type":"application/json",...(o.h||{})};if(A)h.Authorization="Bearer "+A.access_token;
+const r=await fetch(SB+p,{method:o.m||"GET",headers:h,body:o.b?JSON.stringify(o.b):undefined});
+if(r.status==401&&A&&retry&&p.indexOf("/auth/")<0&&await refresh())return api(p,o,0);
+const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description))||"Erreur "+r.status);return j}
+async function refresh(){try{A=await api("/auth/v1/token?grant_type=refresh_token",{m:"POST",b:{refresh_token:A.refresh_token}},0);W("hmauth",A);return true}catch(e){return false}}
+async function login(email,pw,up){const j=await api("/auth/v1/"+(up?"signup":"token?grant_type=password"),{m:"POST",b:{email,password:pw}},0);if(!j.access_token)throw new Error("Compte créé. Confirmez votre e-mail puis connectez-vous.");A=j;W("hmauth",A)}
+async function loadFam(){const r=await api("/rest/v1/members?select=role,families(id,name,invite_code)&user_id=eq."+A.user.id);F=r.length?{id:r[0].families.id,name:r[0].families.name,code:r[0].families.invite_code,role:r[0].role}:null;W("hmfam",F)}
+async function push(){if(!A||!F||!D.size||!navigator.onLine)return;const ks=[...D];
+const rows=ks.map(k=>{const{s=0,...data}=S[k]||{};return{family_id:F.id,book_key:k,status:s,data}});
+try{await api("/rest/v1/items?on_conflict=family_id,book_key",{m:"POST",h:{Prefer:"resolution=merge-duplicates,return=minimal"},b:rows});ks.forEach(k=>D.delete(k));W("hmdirty",[...D])}catch(e){}}
+async function pull(){if(!A||!F||!navigator.onLine)return;try{
+const r=await api("/rest/v1/items?select=book_key,status,data,updated_at&family_id=eq."+F.id+"&updated_at=gt."+encodeURIComponent(LS)+"&order=updated_at.asc");
+r.forEach(x=>{const k=x.book_key,l=S[k]||{};let m={...x.data,s:x.status};if(D.has(k)){m={...x.data,...l};if((l.s||0)<2&&x.status>=2)m.s=x.status}S[k]=m;LS=x.updated_at});
+if(r.length){save();W("hmsync",LS);render()}}catch(e){}}
+const syncNow=async()=>{await push();await pull()};
+const gt=document.getElementById("gt"),gate=document.getElementById("gate");
+function gshow(step){gate.classList.add("open");
+if(step=="auth")gt.innerHTML=`<h2>Bienvenue 👋</h2><p>Connectez-vous pour partager l’inventaire avec la famille.</p><label class="f"><span>E-mail</span><input id="ge" type="email" autocomplete="email"></label><label class="f"><span>Mot de passe (6 caractères minimum)</span><input id="gp" type="password" autocomplete="current-password"></label><p id="gm" style="color:var(--red)"></p><button class="close" data-g="in">Se connecter</button><button class="close" style="background:var(--pink)" data-g="up">Créer un compte</button><button class="back" data-g="loc">Continuer sans compte</button>`;
+else if(step=="fam")gt.innerHTML=`<h2>Votre famille</h2><label class="f"><span>Créer une famille (nom)</span><input id="gn" placeholder="Famille Dupont"></label><button class="close" data-g="mk">Créer</button><label class="f"><span>… ou rejoindre avec un code d’invitation</span><input id="gc"></label><p id="gm" style="color:var(--red)"></p><button class="close" style="background:var(--pink)" data-g="jn">Rejoindre</button>`;
+else gt.innerHTML=`<h2>${E(F.name)}</h2><p>Code d’invitation à donner à la famille :<br><b style="font:600 26px Fredoka,sans-serif">${E(F.code)}</b></p><p><small>${navigator.onLine?"En ligne":"Hors ligne"} · ${D.size} modification(s) en attente</small></p><button class="close" data-g="x">Fermer</button><button class="back" data-g="out">Se déconnecter</button>`}
+async function linked(){await loadFam();if(!F)return gshow("fam");if(!L("hmlinked",0)){Object.keys(S).forEach(k=>D.add(k));W("hmdirty",[...D]);W("hmlinked",1)}gate.classList.remove("open");await pull();await push()}
+gate.onclick=async e=>{const g=e.target.dataset.g;if(!g)return;const v=i=>(document.getElementById(i)||{value:""}).value.trim();
+try{if(g=="in"||g=="up"){await login(v("ge"),v("gp"),g=="up");await linked()}
+else if(g=="mk"){await api("/rest/v1/rpc/create_family",{m:"POST",b:{fname:v("gn")||"Ma famille"}});await linked()}
+else if(g=="jn"){await api("/rest/v1/rpc/join_family",{m:"POST",b:{code:v("gc")}});await linked()}
+else if(g=="loc"||g=="x"){W("hmlocal",1);gate.classList.remove("open")}
+else if(g=="out"){A=null;F=null;["hmauth","hmfam","hmlinked","hmsync"].forEach(k=>localStorage.removeItem(k));LS="1970-01-01T00:00:00Z";gshow("auth")}}
+catch(err){const m=document.getElementById("gm");if(m)m.textContent=err.message}};
+document.getElementById("fb").onclick=()=>F&&A?gshow("info"):gshow(A?"fam":"auth");
+async function boot(){try{const r=await fetch("catalog.json",{cache:"no-cache"});C=(await r.json()).c;W("hmcat",C)}catch(e){C=L("hmcat",[])}build();render();
+if(A&&F){gate.classList.remove("open");syncNow()}else if(A)gshow("fam");else if(L("hmlocal",0))gate.classList.remove("open");else gshow("auth")}
+addEventListener("online",syncNow);document.addEventListener("visibilitychange",()=>document.hidden||syncNow());setInterval(syncNow,15000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+q.oninput=render;boot();
+</script></body></html>
