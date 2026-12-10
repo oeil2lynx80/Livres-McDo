@@ -39,10 +39,10 @@ for q in ['"Happy Meal" McDonald\'s livre offert', 'inpublisher:"Marketing Store
         isb = [i.get("identifier", "") for i in v.get("industryIdentifiers", [])]
         ok = "marketing store" in norm(v.get("publisher", "")) or isbn_ok(isb)
         if v.get("title") and ok:
-            trouves[norm(v["title"])] = (v["title"], isb[0] if isb else "", v.get("publishedDate", "")[:4], "Google Books")
+            trouves[norm(v["title"])] = (v["title"], isb[0] if isb else "", v.get("publishedDate", "")[:4], "Google Books", None)
     time.sleep(5)
 
-CH = "key,title,publisher,isbn,first_publish_year"
+CH = "key,title,publisher,isbn,first_publish_year,cover_i"
 for q in ['publisher:"Marketing Store"', 'isbn:978238051*', 'isbn:9791094132*']:
     for page in range(1, 7):
         d = get("https://openlibrary.org/search.json?limit=100&page=%d&fields=%s&q=%s" % (page, CH, urllib.parse.quote(q)))
@@ -53,7 +53,7 @@ for q in ['publisher:"Marketing Store"', 'isbn:978238051*', 'isbn:9791094132*']:
             pub = norm(" ".join(x.get("publisher", [])))
             if x.get("title") and ("marketing store" in pub or isbn_ok(isb)):
                 best = next((i for i in isb if i.replace("-", "").startswith(PFX)), isb[0] if isb else "")
-                trouves[norm(x["title"])] = (x["title"], best, str(x.get("first_publish_year", "")), "Open Library")
+                trouves[norm(x["title"])] = (x["title"], best, str(x.get("first_publish_year", "")), "Open Library", x.get("cover_i"))
         time.sleep(2)
         if len(docs) < 100:
             break
@@ -106,7 +106,7 @@ for t in gardes:
     connus.add(norm(t.split("^")[0].rstrip("*")))
 
 nouveaux = 0
-for n, (titre, isbn, an, src) in trouves.items():
+for n, (titre, isbn, an, src, cv) in trouves.items():
     if n in noms or deja_connu(n, connus):
         continue
     info = " · ".join(x for x in [("ISBN " + isbn) if isbn else "", an, src] if x)
@@ -116,3 +116,19 @@ for n, (titre, isbn, an, src) in trouves.items():
 col[6] = len(col[8].split("|")) if col[8] else 0
 print(len(trouves), "candidats,", nouveaux, "nouveaux")
 json.dump(cat, open("catalog.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+
+import os
+cov = json.load(open("covers.json", encoding="utf8")) if os.path.exists("covers.json") else {}
+if trouves:
+    for c in cat["c"]:
+        for i, t in enumerate(c[8].split("|")):
+            if not t:
+                continue
+            t0 = t.split("^")[0].rstrip("*")
+            n = norm("Une aventure avec " + t0[1:] if t0.startswith("~") else t0)
+            hit = trouves.get(n) or next((v for k, v in trouves.items()
+                                          if len(n) > 6 and difflib.SequenceMatcher(None, n, k).ratio() >= 0.9), None)
+            if hit and (hit[4] or hit[1]):
+                cov[c[0] + "-" + str(i + 1)] = [hit[1], hit[4]]
+    json.dump(cov, open("covers.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+print(len(cov), "livres avec une couverture possible")
