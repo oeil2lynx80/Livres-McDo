@@ -23,49 +23,58 @@ def get(u, essais=3):
 
 PFX = ("978238051", "9791094132")
 
-def retenu(pub, isbns, texte):
-    p, t = norm(pub), norm(texte)
-    return ("marketing store" in p or any(i.startswith(PFX) for i in isbns)
-            or ("happy meal" in t and "mcdonald" in t))
+def isbn_ok(isbns):
+    return any(i.replace("-", "").startswith(PFX) for i in isbns)
 
 trouves = {}
-
-def bilan(source, q, titres):
-    print(f"[{source}] {q} -> {len(titres)} résultats bruts", titres[:4])
 
 for q in ['"Happy Meal" McDonald\'s livre offert', 'inpublisher:"Marketing Store"']:
     d = get("https://www.googleapis.com/books/v1/volumes?maxResults=40&langRestrict=fr&q=" + urllib.parse.quote(q))
     items = d.get("items", [])
-    bilan("Google Books", q, [i.get("volumeInfo", {}).get("title", "") for i in items])
+    print("[Google Books]", q, "->", len(items), "résultats")
     for it in items:
         v = it.get("volumeInfo", {})
         isb = [i.get("identifier", "") for i in v.get("industryIdentifiers", [])]
-        if v.get("title") and retenu(v.get("publisher", ""), isb, v["title"] + " " + (v.get("description") or "")):
+        ok = "marketing store" in norm(v.get("publisher", "")) or isbn_ok(isb)
+        if v.get("title") and ok:
             trouves[norm(v["title"])] = (v["title"], isb[0] if isb else "", v.get("publishedDate", "")[:4], "Google Books")
     time.sleep(5)
 
-for q in ['publisher:"Marketing Store"', 'publisher:"The Marketing Store Worldwide"',
-          'isbn:978238051*', 'isbn:9791094132*', 'title:"Happy Meal"']:
-    d = get("https://openlibrary.org/search.json?limit=50&q=" + urllib.parse.quote(q))
-    docs = d.get("docs", [])
-    bilan("Open Library", q, [x.get("title", "") for x in docs])
-    for x in docs:
-        isb = x.get("isbn", [])
-        if x.get("title") and retenu(" ".join(x.get("publisher", [])), isb, x["title"]):
-            trouves[norm(x["title"])] = (x["title"], isb[0] if isb else "", str(x.get("first_publish_year", "")), "Open Library")
-    time.sleep(3)
+CH = "key,title,publisher,isbn,first_publish_year"
+for q in ['publisher:"Marketing Store"', 'isbn:978238051*', 'isbn:9791094132*']:
+    for page in range(1, 7):
+        d = get("https://openlibrary.org/search.json?limit=100&page=%d&fields=%s&q=%s" % (page, CH, urllib.parse.quote(q)))
+        docs = d.get("docs", [])
+        print("[Open Library]", q, "page", page, "->", len(docs), "résultats")
+        for x in docs:
+            isb = x.get("isbn", [])
+            pub = norm(" ".join(x.get("publisher", [])))
+            if x.get("title") and ("marketing store" in pub or isbn_ok(isb)):
+                best = next((i for i in isb if i.replace("-", "").startswith(PFX)), isb[0] if isb else "")
+                trouves[norm(x["title"])] = (x["title"], best, str(x.get("first_publish_year", "")), "Open Library")
+        time.sleep(2)
+        if len(docs) < 100:
+            break
 
 cat = json.load(open("catalog.json", encoding="utf8"))
-connus = set()
-for c in cat["c"]:
-    for t in c[8].split("|"):
-        t = t.split("^")[0].rstrip("*")
-        connus.add(norm("Une aventure avec " + t[1:] if t.startswith("~") else t))
-
 col = next((c for c in cat["c"] if c[0] == "veille"), None)
 if not col:
     col = ["veille", "Nouveautés détectées", datetime.date.today().year, "nc", "", "", 0, "v", ""]
     cat["c"].append(col)
+gardes = [t for t in col[8].split("|") if t and isbn_ok([re.sub(r"\D", "", t.split("^")[-1].split("ISBN")[-1].split("·")[0])])]
+print(len(col[8].split("|")) - len(gardes) if col[8] else 0, "anciennes entrées écartées")
+col[8] = "|".join(gardes)
+
+connus = set()
+for c in cat["c"]:
+    if c is col:
+        continue
+    for t in c[8].split("|"):
+        t = t.split("^")[0].rstrip("*")
+        connus.add(norm("Une aventure avec " + t[1:] if t.startswith("~") else t))
+for t in gardes:
+    connus.add(norm(t.split("^")[0].rstrip("*")))
+
 nouveaux = 0
 for n, (titre, isbn, an, src) in trouves.items():
     if any(n == k or n in k or k in n for k in connus if len(k) > 6):
@@ -76,5 +85,4 @@ for n, (titre, isbn, an, src) in trouves.items():
     nouveaux += 1
 col[6] = len(col[8].split("|")) if col[8] else 0
 print(len(trouves), "candidats,", nouveaux, "nouveaux")
-if nouveaux:
-    json.dump(cat, open("catalog.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(cat, open("catalog.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
