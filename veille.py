@@ -1,7 +1,9 @@
-import json, re, time, unicodedata, urllib.error, urllib.parse, urllib.request, datetime
+import difflib, json, re, time, unicodedata, urllib.error, urllib.parse, urllib.request, datetime
 
 def norm(s):
-    s = unicodedata.normalize("NFD", (s or "").lower()).encode("ascii", "ignore").decode()
+    s = (s or "").lower().replace("’", "'").replace("‘", "'").replace("œ", "oe").replace("æ", "ae")
+    s = s.split(" - ")[0]
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 def get(u, essais=3):
@@ -56,12 +58,40 @@ for q in ['publisher:"Marketing Store"', 'isbn:978238051*', 'isbn:9791094132*']:
         if len(docs) < 100:
             break
 
+def titre(t):
+    return norm(t.split("^")[0].rstrip("*"))
+
+def migrer(cat):
+    ids = {c[0]: c for c in cat["c"]}
+    if "c21" in ids:
+        ids["c21"][8] = ids["c21"][8].replace("N'y va pas par quatre chemins", "N'y va pas par 4 chemins")
+    if "c26" in ids:
+        deja = {titre(t) for t in ids["c26"][8].split("|")}
+        for t in ["Les Agneaux de la chaussée des géants", "Le Nid de l'Alhambra", "Les Cactus salés de Bolivie"]:
+            if norm(t) not in deja:
+                ids["c26"][8] += "|" + t + "*"
+    if "lic" not in ids:
+        cat["c"].append(["lic", "Albums sous licence", 2025, "sp", "", "", 2, "v",
+                         "Idéfix et les irréductibles*^ISBN 9782380511574 · 2025|Le Schtroumpf Paresseux cherche le sommeil*^ISBN 9782380511659 · 2026"])
+
+def deja_connu(n, connus):
+    return any(n == k or n in k or k in n or difflib.SequenceMatcher(None, n, k).ratio() >= 0.9
+               for k in connus if len(k) > 6)
+
 cat = json.load(open("catalog.json", encoding="utf8"))
+migrer(cat)
 col = next((c for c in cat["c"] if c[0] == "veille"), None)
 if not col:
     col = ["veille", "Nouveautés détectées", datetime.date.today().year, "nc", "", "", 0, "v", ""]
     cat["c"].append(col)
-gardes = [t for t in col[8].split("|") if t and isbn_ok([re.sub(r"\D", "", t.split("^")[-1].split("ISBN")[-1].split("·")[0])])]
+noms = {norm(c[1]) for c in cat["c"]}
+autres = set()
+for c in cat["c"]:
+    if c is not col:
+        for t in c[8].split("|"):
+            t = t.split("^")[0].rstrip("*")
+            autres.add(norm("Une aventure avec " + t[1:] if t.startswith("~") else t))
+gardes = [t for t in col[8].split("|") if t and not deja_connu(titre(t), autres) and titre(t) not in noms and isbn_ok([re.sub(r"\D", "", t.split("^")[-1].split("ISBN")[-1].split("·")[0])])]
 print(len(col[8].split("|")) - len(gardes) if col[8] else 0, "anciennes entrées écartées")
 col[8] = "|".join(gardes)
 
@@ -77,7 +107,7 @@ for t in gardes:
 
 nouveaux = 0
 for n, (titre, isbn, an, src) in trouves.items():
-    if any(n == k or n in k or k in n for k in connus if len(k) > 6):
+    if n in noms or deja_connu(n, connus):
         continue
     info = " · ".join(x for x in [("ISBN " + isbn) if isbn else "", an, src] if x)
     col[8] = (col[8] + "|" if col[8] else "") + titre.replace("|", " ").replace("^", " ") + "*^" + info
