@@ -11,9 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python veille.py
+      - name: Chercher les nouveautés
+        run: python veille.py
       - name: Garder Supabase actif
-        run: curl -s -o /dev/null "https://lyarwunqcsaxzlgtllqk.supabase.co/rest/v1/" -H "apikey: sb_publishable_BFtdD0CDReUpF6c5t6vQTw_LgtGMeMk" || true
+        run: |
+          curl -s -o /dev/null "https://lyarwunqcsaxzlgtllqk.supabase.co/rest/v1/" -H "apikey: sb_publishable_BFtdD0CDReUpF6c5t6vQTw_LgtGMeMk" || true
       - name: Enregistrer les nouveautés
         env:
           GH_TOKEN: ${{ github.token }}
