@@ -10,9 +10,9 @@
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
-.top{background:var(--red);color:#fff;padding:22px 20px 44px;border-radius:0 0 36px 36px;position:relative}
+.top{background:var(--red);color:#fff;padding:22px 20px 36px;border-radius:0 0 36px 36px;position:relative}
 .top h1{font-size:28px;line-height:1.1}.top p{margin:4px 0 0;opacity:.9}
-.ring{position:absolute;right:20px;top:18px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif}
+.ring{position:absolute;right:72px;top:14px;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:600 18px Fredoka,sans-serif}
 .ring span{background:var(--red);width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
 .search{margin:-24px 16px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .search input{width:100%;border:0;border-radius:999px;padding:16px 22px;font:600 17px Nunito,sans-serif;background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--yel)}
@@ -45,7 +45,7 @@ label.ck{display:flex;gap:10px;align-items:center;padding:6px 0}label.ck input{w
 .close{width:100%;border:0;border-radius:999px;background:var(--yel);color:#3B2417;padding:14px;font:600 17px Fredoka,sans-serif;margin-top:12px}
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 </style></head><body>
-<header class="top"><h1>Bibliothèque<br>Happy Meal</h1><p>Nos livres McDo, en famille</p><button id="fb" class="chip" style="margin-top:14px;background:#fff;color:#3B2417;border-color:#fff">👪 Famille</button><div class="ring" id="ring"><span id="pct"></span></div></header>
+<header class="top"><h1>Bibliothèque<br>Happy Meal</h1><p>Nos livres McDo, en famille</p><button id="fb" aria-label="Famille" style="position:absolute;right:16px;top:22px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:22px;padding:0">👪</button><div class="ring" id="ring"><span id="pct"></span></div></header>
 <div class="search"><input id="q" type="search" placeholder="Chercher un titre, un auteur…" autocomplete="off"></div>
 <main id="app"></main>
 <div class="sheet" id="gate"><div id="gt"></div></div><div class="sheet" id="sheet"><div id="sh"></div></div>
@@ -60,7 +60,7 @@ const st=k=>(S[k]&&S[k].s)||0,own=k=>st(k)>=2;
 const E=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
 const N=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let view={p:"home",cat:"all"},app=document.getElementById("app"),q=document.getElementById("q");
-let COV=L("hmcov",{});
+let COV={};
 const img=(k,c)=>{const v=COV[k];if(!v)return"";const u=v[1]?`https://covers.openlibrary.org/b/id/${v[1]}-M.jpg`:`https://covers.openlibrary.org/b/isbn/${v[0]}-M.jpg?default=false`;return`<img ${c?`class="${c}" `:""}loading="lazy" alt="" src="${u}" onerror="this.remove()">`};
 function row(b){const s=st(b.k);return`<div class="book"><div class="cv"><span>${b.n}</span>${img(b.k,"")}</div><div class="t" data-k="${b.k}"><b>${E(b.t)}</b><small>${view.p=="home"?E(b.c[1])+" ("+b.c[2]+")":E(b.a)}</small><div><span class="tag s${s}">${ST[s]}</span>${b.v?'<span class="tag v">À vérifier</span>':""}${S[b.k]&&S[b.k].e&&S[b.k].e.length?'<span class="tag v">'+E(S[b.k].e.join(", "))+"</span>":""}</div></div>${b.u?"":`<button class="ok ${own(b.k)?"on":""}" data-o="${b.k}" aria-label="Marquer comme possédé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}</div>`}
 function render(){const o=B.filter(b=>own(b.k)).length,p=Math.round(o*100/B.length);
@@ -116,7 +116,7 @@ else if(g=="out"){A=null;F=null;["hmauth","hmfam","hmlinked","hmsync"].forEach(k
 catch(err){const m=document.getElementById("gm");if(m)m.textContent=err.message}};
 document.getElementById("fb").onclick=()=>F&&A?gshow("info"):gshow(A?"fam":"auth");
 async function boot(){try{const r=await fetch("catalog.json",{cache:"no-cache"});C=(await r.json()).c;W("hmcat",C)}catch(e){C=L("hmcat",[])}
-try{const r=await fetch("covers.json",{cache:"no-cache"});COV=await r.json();W("hmcov",COV)}catch(e){}build();render();
+try{const r=await fetch("covers.json",{cache:"no-cache"});COV=await r.json();W("hmcov",COV)}catch(e){COV=L("hmcov",{})}build();render();
 if(A&&F){gate.classList.remove("open");syncNow()}else if(A)gshow("fam");else if(L("hmlocal",0))gate.classList.remove("open");else gshow("auth")}
 addEventListener("online",syncNow);document.addEventListener("visibilitychange",()=>document.hidden||syncNow());setInterval(syncNow,15000);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
