@@ -93,9 +93,10 @@ def migrer(cat):
                                      "Le Nid de l'Alhambra", "Les Cactus salés de Bolivie"]}
         off[norm("Les Flocons roses du mont Fuji")] = "Les Flocons roses sur le mont Fuji"
         off[norm("Les Agneaux de la chaussée des géants")] = "Les Agneaux de la chaussée des Géants"
+        off[norm("Le Carnet du Sphynx")] = "Le Carnet du Sphinx"
         liste = [off.get(titre(t), t.rstrip("*")) for t in ids["c26"][8].split("|")]
         deja = {norm(t) for t in liste}
-        for t in ["Le Carnet du Sphynx", "Les Arcs-en-ciel du Taj Mahal"]:
+        for t in ["Le Carnet du Sphinx", "Les Arcs-en-ciel du Taj Mahal"]:
             if norm(t) not in deja:
                 liste.append(t)
         ids["c26"][8] = "|".join(liste)
