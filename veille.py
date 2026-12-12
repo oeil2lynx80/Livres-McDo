@@ -75,6 +75,32 @@ def migrer(cat):
         for t in ["Les Agneaux de la chaussée des géants", "Le Nid de l'Alhambra", "Les Cactus salés de Bolivie"]:
             if norm(t) not in deja:
                 ids["c26"][8] += "|" + t + "*"
+    if "c17" in ids:
+        ids["c17"][1] = "C'est comme ça (expressions)"
+    if "c25e" in ids and len(ids["c25e"][8].split("|")) < 6:
+        ids["c25e"][8] = "|".join([
+            "Le Collier de Cléopâtre^ISBN 978-2-38051-131-4", "Le Trident de Poséidon^ISBN 978-2-38051-132-1",
+            "Le Château endormi du roi Arthur^ISBN 978-2-38051-133-8", "Le Tigre du Taj Mahal^ISBN 978-2-38051-134-5",
+            "Le Journal de Barbe d'Or^ISBN 978-2-38051-135-2", "La Cité interdite^ISBN 978-2-38051-136-9"])
+        ids["c25e"][6] = 6
+    if "c26" in ids:
+        off = {norm(t): t for t in ["Les Flocons roses sur le mont Fuji", "Les Agneaux de la chaussée des Géants",
+                                     "Le Nid de l'Alhambra", "Les Cactus salés de Bolivie"]}
+        off[norm("Les Flocons roses du mont Fuji")] = "Les Flocons roses sur le mont Fuji"
+        off[norm("Les Agneaux de la chaussée des géants")] = "Les Agneaux de la chaussée des Géants"
+        liste = [off.get(titre(t), t.rstrip("*")) for t in ids["c26"][8].split("|")]
+        deja = {norm(t) for t in liste}
+        for t in ["Le Carnet du Sphynx", "Les Arcs-en-ciel du Taj Mahal"]:
+            if norm(t) not in deja:
+                liste.append(t)
+        ids["c26"][8] = "|".join(liste)
+        ids["c26"][6] = 18
+    for cid, nom, an, tit in [
+        ("n12", "Les questions", 2012, "Qui ?|Comment ?|Combien ?|Pourquoi ?"),
+        ("n13", "Les animaux les plus…", 2013, "Les animaux les plus malins du monde|Les animaux les plus bizarres du monde|Les animaux les plus forts du monde|Les animaux les plus drôles du monde"),
+        ("n14", "Les petits voyageurs à l'aventure", 2014, "La piste du désert|Le secret sous la mer|Le trésor de la jungle|La course sur la banquise")]:
+        if cid not in ids:
+            cat["c"].append([cid, nom, an, "pre", "Éditions Nathan", "", 4, "v", tit])
     if "lic" not in ids:
         cat["c"].append(["lic", "Albums sous licence", 2025, "sp", "", "", 2, "v",
                          "Idéfix et les irréductibles*^ISBN 9782380511574 · 2025|Le Schtroumpf Paresseux cherche le sommeil*^ISBN 9782380511659 · 2026"])

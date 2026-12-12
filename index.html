@@ -52,7 +52,7 @@ label.ck{display:flex;gap:10px;align-items:center;padding:6px 0}label.ck input{w
 <div class="sheet" id="gate"><div id="gt"></div></div><div class="sheet" id="lb" style="z-index:30;align-items:center;justify-content:center"></div><div class="sheet" id="sheet"><div id="sh"></div></div>
 <script>
 let C=[];
-const CAT={hm:"Un livre ou un jouet",mal:"Mercredis à lire",sp:"Spéciales",act:"Activités",nc:"À classer"};
+const CAT={hm:"Un livre ou un jouet",mal:"Mercredis à lire",sp:"Spéciales",pre:"Avant 2015",act:"Activités",nc:"À classer"};
 const ST=["Manquant","Recherché","Possédé","En double"],ET=["Abîmé","Pages arrachées","Couverture abîmée","Écrit ou colorié"];
 const B=[];function build(){B.length=0;C.forEach(c=>c[8].split("|").forEach((x,i)=>{if(!x)return;let[t,a]=x.split("^"),v=c[7]=="v";if(t[0]=="~")t="Une aventure avec "+t.slice(1);if(t.endsWith("*")){t=t.slice(0,-1);v=1}let u=t=="?";if(u)t="Titre à identifier";B.push({k:c[0]+"-"+(i+1),n:i+1,t,a:a||[c[4],c[5]].filter(Boolean).join(" · ill. "),c,v,u})}))}
 let S={};try{S=JSON.parse(localStorage.getItem("hmlib")||"{}")}catch(e){}
