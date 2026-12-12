@@ -63,6 +63,11 @@ def titre(t):
 
 def migrer(cat):
     ids = {c[0]: c for c in cat["c"]}
+    if "c19" in ids:
+        t = ids["c19"][8].split("|")
+        if len(t) > 2 and t[2] == "?":
+            t[2] = "Quelle audace, les maracas !"
+            ids["c19"][8] = "|".join(t)
     if "c21" in ids:
         ids["c21"][8] = ids["c21"][8].replace("N'y va pas par quatre chemins", "N'y va pas par 4 chemins")
     if "c26" in ids:
