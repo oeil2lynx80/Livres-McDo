@@ -77,6 +77,11 @@ def migrer(cat):
                 ids["c26"][8] += "|" + t + "*"
     if "c17" in ids:
         ids["c17"][1] = "C'est comme ça (expressions)"
+    if "c25e" in ids:
+        ids["c25e"][1] = "Le Super Club des Mini-Aventuriers (été 2025)"
+    if "c26e" not in ids:
+        cat["c"].append(["c26e", "Le Super Club des Mini-Aventuriers (été 2026)", 2026, "sp", "Hachette Jeunesse", "", 4, "v",
+                         "L'Éventail de Kyoto|Le Chant du baobab|Le Carnet secret de Léonard|Enquête du carnaval de Rio"])
     if "c25e" in ids and len(ids["c25e"][8].split("|")) < 6:
         ids["c25e"][8] = "|".join([
             "Le Collier de Cléopâtre^ISBN 978-2-38051-131-4", "Le Trident de Poséidon^ISBN 978-2-38051-132-1",
